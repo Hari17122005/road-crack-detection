@@ -1,0 +1,33 @@
+# Requirements
+
+## Core Dependencies
+opencv-python==4.8.1.78
+ultralytics==8.0.205
+numpy==1.24.3
+Pillow==10.0.1
+
+## Web Framework
+streamlit==1.28.1
+flask==3.0.0
+flask-cors==4.0.0
+
+## Notifications
+python-telegram-bot==20.3
+
+## Utilities
+requests==2.31.0
+python-dotenv==1.0.0
+pyyaml==6.0.1
+
+## Development (optional)
+pytest==7.4.2
+pytest-cov==4.1.0
+black==23.9.1
+flake8==6.1.0
+pylint==3.0.0
+
+# Installation instructions:
+# pip install -r requirements.txt
+# 
+# For development:
+# pip install -r requirements.txt pytest black flake8

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Road Crack Detection - Web API</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 20px;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .card {
+            background: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            border-color: #667eea;
+        }
+        
+        .card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+        
+        .card p {
+            color: #666;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+        
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+            font-size: 0.9em;
+        }
+        
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-dot.online {
+            background: #10b981;
+        }
+        
+        .status-dot.offline {
+            background: #ef4444;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .button {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.95em;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .button:hover {
+            background: #764ba2;
+            transform: scale(1.05);
+        }
+        
+        .endpoint {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-family: 'Monaco', monospace;
+            font-size: 0.9em;
+            overflow-x: auto;
+        }
+        
+        .api-section {
+            margin-top: 40px;
+            border-top: 2px solid #f0f0f0;
+            padding-top: 30px;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #f0f0f0;
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛣️ Road Crack Detection System</h1>
+            <p>Web API & Control Dashboard</p>
+        </header>
+        
+        <div class="grid">
+            <div class="card">
+                <h3>📊 System Status</h3>
+                <p>Check the health of the system and connected services.</p>
+                <div class="status">
+                    <span class="status-dot online"></span>
+                    <span id="system-status">Checking...</span>
+                </div>
+                <button class="button" onclick="checkHealth()">Refresh Status</button>
+            </div>
+            
+            <div class="card">
+                <h3>🤖 ESP32 Controller</h3>
+                <p>Monitor and control the ESP32 microcontroller.</p>
+                <div class="status">
+                    <span class="status-dot offline"></span>
+                    <span id="esp32-status">Disconnected</span>
+                </div>
+                <button class="button" onclick="checkESP32()">Check Connection</button>
+            </div>
+            
+            <div class="card">
+                <h3>🎥 Camera Stream</h3>
+                <p>Monitor live video stream from ESP32-CAM.</p>
+                <button class="button" onclick="alert('Open Streamlit app for live stream')">View Stream</button>
+            </div>
+        </div>
+        
+        <div class="api-section">
+            <h2>📡 API Endpoints</h2>
+            <p style="margin: 15px 0; color: #666;">Access the REST API for integration:</p>
+            
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 8px;">
+                <p style="font-weight: bold; margin-bottom: 15px;">Health Check:</p>
+                <div class="endpoint">GET /api/health</div>
+                
+                <p style="font-weight: bold; margin: 20px 0 15px;">Image Detection:</p>
+                <div class="endpoint">POST /api/detect/image<br/>Content-Type: multipart/form-data<br/>Parameter: image (file)</div>
+                
+                <p style="font-weight: bold; margin: 20px 0 15px;">ESP32 Control:</p>
+                <div class="endpoint">POST /api/esp32/command/&lt;cmd&gt;<br/>Commands: F (Forward), B (Backward), L (Left), R (Right), S (Stop), GPS</div>
+                
+                <p style="font-weight: bold; margin: 20px 0 15px;">Send Alert:</p>
+                <div class="endpoint">POST /api/alert/send<br/>Content-Type: application/json<br/>Body: {"message": "Alert text"}</div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>🔗 <a href="https://github.com" style="color: #667eea; text-decoration: none;">GitHub</a> | 
+               📚 <a href="docs" style="color: #667eea; text-decoration: none;">Documentation</a> | 
+               📧 <a href="mailto:contact@example.com" style="color: #667eea; text-decoration: none;">Contact</a></p>
+            <p style="margin-top: 10px;">© 2024 Road Crack Detection System. All rights reserved.</p>
+        </footer>
+    </div>
+    
+    <script>
+        async function checkHealth() {
+            try {
+                const response = await fetch('/api/health');
+                const data = await response.json();
+                document.getElementById('system-status') = data.status === 'healthy' ? '✅ Online' : '❌ Offline';
+            } catch (e) {
+                document.getElementById('system-status').textContent = '⚠️ Unable to connect';
+            }
+        }
+        
+        async function checkESP32() {
+            try {
+                const response = await fetch('/api/esp32/status');
+                const data = await response.json();
+                const status = data.healthy ? '✅ Connected' : '❌ Disconnected';
+                document.getElementById('esp32-status').textContent = status;
+            } catch (e) {
+                document.getElementById('esp32-status').textContent = '❌ Connection error';
+            }
+        }
+        
+        // Initial checks
+        checkHealth();
+        checkESP32();
+    </script>
+</body>
+</html>
